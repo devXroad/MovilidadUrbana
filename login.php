@@ -24,8 +24,8 @@ if (isset($_POST["enviar"])) {
             // comprobar si es administrador para cargar los datos en la sesión
             if ($usuario == "admin") {
                 $_SESSION["clientes"] = [
-                    ["numero" => 1, "nombre" => "Amancio Ortega", "maxAlquiler" => 3],
-                    ["numero" => 2, "nombre" => "Pablo Picasso", "maxAlquiler" => 2]
+                    ["numero" => 1, "nombre" => "Amancio Ortega", "user" => "amancio", "password" => "1234", "maxAlquiler" => 3],
+                    ["numero" => 2, "nombre" => "Pablo Picasso", "user" => "pablo", "password" => "1234", "maxAlquiler" => 2]
                 ];
 
                 $_SESSION["vehiculos"] = [

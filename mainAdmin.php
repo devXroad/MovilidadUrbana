@@ -25,7 +25,7 @@ if (!isset($_SESSION["usuario"])) {
     <ul>
         <?php
         foreach ($_SESSION["clientes"] as $cliente) {
-            echo "<li>" . $cliente["numero"] . " - " . $cliente["nombre"] . " (Máx. alquileres: " . $cliente["maxAlquiler"] . ")</li>";
+            echo "<li>" . $cliente["numero"] . " - " . $cliente["nombre"] . " (Usuario: " . $cliente["user"] . " | Máx. alquileres: " . $cliente["maxAlquiler"] . ")</li>";
         }
         ?>
     </ul>

@@ -11,7 +11,9 @@ class Cliente{
     public function __construct(
         private string $nombre,
         private int $numero,
-        private int $maxAlquilerConcurrente = 3
+        private int $maxAlquilerConcurrente = 3,
+        private string $user = "",
+        private string $password = ""
     ) {
 
     }
@@ -26,6 +28,14 @@ class Cliente{
 
     public function getNumVehiculosAlquilados(): int {
         return $this->numVehiculosAlquilados;
+    }
+
+    public function getUser(): string {
+        return $this->user;
+    }
+
+    public function getPassword(): string {
+        return $this->password;
     }
 
     public function muestraResumen(): void {
