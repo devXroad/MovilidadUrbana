@@ -20,9 +20,31 @@ if (isset($_POST["enviar"])) {
         if (array_key_exists($usuario, $usuarios) && $usuarios[$usuario] == $password) {
             // almacenar usuario en la sesión
             $_SESSION["usuario"] = $usuario;
-            // cargar la página principal
-            header("Location: main.php");
-            exit();
+
+            // comprobar si es administrador para cargar los datos en la sesión
+            if ($usuario == "admin") {
+                $_SESSION["clientes"] = [
+                    ["numero" => 1, "nombre" => "Amancio Ortega", "maxAlquiler" => 3],
+                    ["numero" => 2, "nombre" => "Pablo Picasso", "maxAlquiler" => 2]
+                ];
+
+                $_SESSION["vehiculos"] = [
+                    ["numero" => 1, "titulo" => "Tesla Model 3", "precio" => 19.99],
+                    ["numero" => 2, "titulo" => "Nissan Leaf", "precio" => 49.99],
+                    ["numero" => 3, "titulo" => "Orbea Vibe", "precio" => 4.5],
+                    ["numero" => 4, "titulo" => "Specialized Turbo", "precio" => 4.5],
+                    ["numero" => 5, "titulo" => "Ninebot Max", "precio" => 3],
+                    ["numero" => 6, "titulo" => "Xiaomi Pro 2", "precio" => 3.5]
+                ];
+
+                // cargar la página de administrador
+                header("Location: mainAdmin.php");
+                exit();
+            } else {
+                // cargar la página principal
+                header("Location: main.php");
+                exit();
+            }
         } else {
             // volver a pedir las credenciales
             $_SESSION["error"] = "Usuario o contraseña incorrectos";
