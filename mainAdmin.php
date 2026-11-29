@@ -1,4 +1,6 @@
 <?php
+require_once "autoload.php";
+
 // Recuperar la información de la sesión
 session_start();
 
@@ -25,7 +27,7 @@ if (!isset($_SESSION["usuario"])) {
     <ul>
         <?php
         foreach ($_SESSION["clientes"] as $cliente) {
-            echo "<li>" . $cliente["numero"] . " - " . $cliente["nombre"] . " (Usuario: " . $cliente["user"] . " | Máx. alquileres: " . $cliente["maxAlquiler"] . ")</li>";
+            echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ")</li>";
         }
         ?>
     </ul>
@@ -34,7 +36,7 @@ if (!isset($_SESSION["usuario"])) {
     <ul>
         <?php
         foreach ($_SESSION["vehiculos"] as $vehiculo) {
-            echo "<li>" . $vehiculo["numero"] . " - " . $vehiculo["titulo"] . " (" . $vehiculo["precio"] . "€)</li>";
+            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€)</li>";
         }
         ?>
     </ul>

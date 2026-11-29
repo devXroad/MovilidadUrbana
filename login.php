@@ -1,10 +1,12 @@
 <?php
-session_start();
+require_once "autoload.php";
 
-$usuarios = [
-    "admin" => "admin",
-    "usuario" => "usuario"
-];
+use App\AlquilerMovilidad\Cliente;
+use App\AlquilerMovilidad\Patinete;
+use App\AlquilerMovilidad\CocheElectrico;
+use App\AlquilerMovilidad\BicicletaElectrica;
+
+session_start();
 
 // Comprobar si ya se ha enviado el formulario
 if (isset($_POST["enviar"])) {
@@ -17,34 +19,55 @@ if (isset($_POST["enviar"])) {
         header("Location: index.php");
         exit();
     } else {
-        if (array_key_exists($usuario, $usuarios) && $usuarios[$usuario] == $password) {
-            // almacenar usuario en la sesión
+        // instanciar vehículos de prueba
+        $v1 = new CocheElectrico("Tesla Model 3", 1, 19.99, "Tesla Model 3", 5, 5);
+        $v2 = new CocheElectrico("Nissan Leaf", 2, 49.99, "Nissan Leaf", 5, 5);
+        $v3 = new BicicletaElectrica("Orbea Vibe", 3, 4.5, 3, "Urbana");
+        $v4 = new BicicletaElectrica("Specialized Turbo", 4, 4.5, 7, "Mixta");
+        $v5 = new Patinete("Ninebot Max", 5, 3, 65);
+        $v6 = new Patinete("Xiaomi Pro 2", 6, 3.5, 45);
+
+        $vehiculos = [$v1, $v2, $v3, $v4, $v5, $v6];
+
+        // instanciar clientes de prueba con su user y password
+        $c1 = new Cliente("Amancio Ortega", 1, 3, "usuario", "usuario");
+        $c2 = new Cliente("Pablo Picasso", 2, 2, "pablo", "1234");
+
+        // alquilar algunos vehículos de prueba
+        $c1->alquilar($v1);
+        $c1->alquilar($v3);
+        $c2->alquilar($v5);
+
+        $clientes = [$c1, $c2];
+
+        // comprobar si es el administrador
+        if ($usuario == "admin" && $password == "admin") {
             $_SESSION["usuario"] = $usuario;
+            $_SESSION["clientes"] = $clientes;
+            $_SESSION["vehiculos"] = $vehiculos;
 
-            // comprobar si es administrador para cargar los datos en la sesión
-            if ($usuario == "admin") {
-                $_SESSION["clientes"] = [
-                    ["numero" => 1, "nombre" => "Amancio Ortega", "user" => "amancio", "password" => "1234", "maxAlquiler" => 3],
-                    ["numero" => 2, "nombre" => "Pablo Picasso", "user" => "pablo", "password" => "1234", "maxAlquiler" => 2]
-                ];
+            // cargar la página de administrador
+            header("Location: mainAdmin.php");
+            exit();
+        }
 
-                $_SESSION["vehiculos"] = [
-                    ["numero" => 1, "titulo" => "Tesla Model 3", "precio" => 19.99],
-                    ["numero" => 2, "titulo" => "Nissan Leaf", "precio" => 49.99],
-                    ["numero" => 3, "titulo" => "Orbea Vibe", "precio" => 4.5],
-                    ["numero" => 4, "titulo" => "Specialized Turbo", "precio" => 4.5],
-                    ["numero" => 5, "titulo" => "Ninebot Max", "precio" => 3],
-                    ["numero" => 6, "titulo" => "Xiaomi Pro 2", "precio" => 3.5]
-                ];
-
-                // cargar la página de administrador
-                header("Location: mainAdmin.php");
-                exit();
-            } else {
-                // cargar la página principal
-                header("Location: main.php");
-                exit();
+        // comprobar si coincide con alguno de los clientes
+        $clienteEncontrado = null;
+        foreach ($clientes as $cliente) {
+            if ($cliente->getUser() == $usuario && $cliente->getPassword() == $password) {
+                $clienteEncontrado = $cliente;
+                break;
             }
+        }
+
+        if ($clienteEncontrado != null) {
+            // almacenar usuario y objeto cliente en la sesión
+            $_SESSION["usuario"] = $clienteEncontrado->getUser();
+            $_SESSION["cliente"] = $clienteEncontrado;
+
+            // cargar la página del cliente
+            header("Location: mainCliente.php");
+            exit();
         } else {
             // volver a pedir las credenciales
             $_SESSION["error"] = "Usuario o contraseña incorrectos";

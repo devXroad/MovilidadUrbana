@@ -38,6 +38,14 @@ class Cliente{
         return $this->password;
     }
 
+    public function getNombre(): string {
+        return $this->nombre;
+    }
+
+    public function getAlquileres(): array {
+        return $this->vehiculosAlquilados;
+    }
+
     public function muestraResumen(): void {
         echo "<strong>Cliente: " . $this->nombre . "</strong>";
         echo "<p>Cantidad de alquileres activos: " . count($this->vehiculosAlquilados) . "</p>";
