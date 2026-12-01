@@ -28,7 +28,10 @@ if (!isset($_SESSION["usuario"])) {
     <ul>
         <?php
         foreach ($_SESSION["clientes"] as $cliente) {
-            echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ") <a href='formUpdateCliente.php?numero=" . $cliente->getNumero() . "'>Editar</a></li>";
+            echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ") ";
+            echo "<a href='formUpdateCliente.php?numero=" . $cliente->getNumero() . "'>Editar</a> ";
+            echo "<a href='removeCliente.php?numero=" . $cliente->getNumero() . "' onclick='return confirm(\"¿Seguro que quieres eliminar este cliente?\")'>Eliminar</a>";
+            echo "</li>";
         }
         ?>
     </ul>
