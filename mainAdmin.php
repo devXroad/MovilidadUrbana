@@ -24,6 +24,7 @@ if (!isset($_SESSION["usuario"])) {
     <p><a href="logout.php">Cerrar sesión</a></p>
 
     <h2>Listado de clientes</h2>
+    <p><a href="formCreateCliente.php">Nuevo cliente</a></p>
     <ul>
         <?php
         foreach ($_SESSION["clientes"] as $cliente) {
