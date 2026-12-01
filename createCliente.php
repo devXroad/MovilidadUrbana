@@ -35,8 +35,15 @@ if (isset($_POST["enviar"])) {
         }
     }
 
+    // calcular el siguiente número libre para el nuevo cliente
+    $numero = 1;
+    foreach ($_SESSION["clientes"] as $cliente) {
+        if ($cliente->getNumero() >= $numero) {
+            $numero = $cliente->getNumero() + 1;
+        }
+    }
+
     // crear el nuevo cliente y añadirlo a la sesión
-    $numero = count($_SESSION["clientes"]) + 1;
     $nuevoCliente = new Cliente($nombre, $numero, (int)$maxAlquiler, $user, $password);
     $_SESSION["clientes"][] = $nuevoCliente;
 
