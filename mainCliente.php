@@ -24,6 +24,7 @@ $cliente = $_SESSION["cliente"];
 <body>
     <h1>Bienvenido <?= $_SESSION["usuario"] ?></h1>
     <p><a href="logout.php">Cerrar sesión</a></p>
+    <p><a href="formUpdateCliente.php">Editar mis datos</a></p>
 
     <h2>Listado de alquileres</h2>
     <ul>

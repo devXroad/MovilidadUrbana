@@ -46,6 +46,26 @@ class Cliente{
         return $this->vehiculosAlquilados;
     }
 
+    public function getMaxAlquilerConcurrente(): int {
+        return $this->maxAlquilerConcurrente;
+    }
+
+    public function setNombre(string $nombre): void {
+        $this->nombre = $nombre;
+    }
+
+    public function setUser(string $user): void {
+        $this->user = $user;
+    }
+
+    public function setPassword(string $password): void {
+        $this->password = $password;
+    }
+
+    public function setMaxAlquilerConcurrente(int $maxAlquilerConcurrente): void {
+        $this->maxAlquilerConcurrente = $maxAlquilerConcurrente;
+    }
+
     public function muestraResumen(): void {
         echo "<strong>Cliente: " . $this->nombre . "</strong>";
         echo "<p>Cantidad de alquileres activos: " . count($this->vehiculosAlquilados) . "</p>";

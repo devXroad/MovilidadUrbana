@@ -28,7 +28,7 @@ if (!isset($_SESSION["usuario"])) {
     <ul>
         <?php
         foreach ($_SESSION["clientes"] as $cliente) {
-            echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ")</li>";
+            echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ") <a href='formUpdateCliente.php?numero=" . $cliente->getNumero() . "'>Editar</a></li>";
         }
         ?>
     </ul>
