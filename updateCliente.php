@@ -1,5 +1,5 @@
 <?php
-require_once "autoload.php";
+require_once "vendor/autoload.php";
 
 // Recuperar la información de la sesión
 session_start();

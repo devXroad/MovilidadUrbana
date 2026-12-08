@@ -27,6 +27,7 @@ unset($_SESSION["error"]);
         <p>Nombre: <input type="text" name="nombre"></p>
         <p>Usuario: <input type="text" name="user"></p>
         <p>Contraseña: <input type="password" name="password"></p>
+        <p>Email: <input type="email" name="email" value="chemamc3@gmail.com"></p>
         <p>Máx. alquileres: <input type="number" name="maxAlquiler" value="3"></p>
         <input type="submit" name="enviar" value="Crear cliente">
     </form>
