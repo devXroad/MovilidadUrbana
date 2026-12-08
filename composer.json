@@ -3,7 +3,8 @@
     "type": "project",
     "autoload": {
         "psr-4": {
-            "App\\AlquilerMovilidad\\": "app/"
+            "App\\AlquilerMovilidad\\": "app/",
+            "Dwes\\AlquilerMovilidad\\": "app/"
         }
     },
     "authors": [

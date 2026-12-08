@@ -7,22 +7,20 @@ use App\AlquilerMovilidad\Util\ClienteNoEncontradoException;
 use App\AlquilerMovilidad\Util\VehiculoNoEncontradoException;
 use App\AlquilerMovilidad\Util\VehiculoYaAlquiladoException;
 use App\AlquilerMovilidad\Util\CupoSuperadoException;
-use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
-use Monolog\Level;
+use Dwes\AlquilerMovilidad\Util\LogFactory;
+use Psr\Log\LoggerInterface;
 
 class AlquilerMovilidad {
     private array $vehiculos = [];
     private array $clientes = [];
     private int $numVehiculosAlquilados = 0;
     private int $numTotalAlquileres = 0;
-    private Logger $log;
+    private LoggerInterface $log;
 
     public function __construct(
         private string $direccion
     ) {
-        $this->log = new Logger("MovilidadLogger");
-        $this->log->pushHandler(new StreamHandler(__DIR__ . "/../logs/movilidad.log", Level::Debug));
+        $this->log = LogFactory::getLogger();
     }
 
     private function incluirVehiculo(Vehiculo $vehiculo): void {

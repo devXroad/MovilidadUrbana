@@ -4,14 +4,13 @@ namespace App\AlquilerMovilidad;
 use App\AlquilerMovilidad\Util\VehiculoYaAlquiladoException;
 use App\AlquilerMovilidad\Util\CupoSuperadoException;
 use App\AlquilerMovilidad\Util\VehiculoNoEncontradoException;
-use Monolog\Logger;
-use Monolog\Handler\StreamHandler;
-use Monolog\Level;
+use Dwes\AlquilerMovilidad\Util\LogFactory;
+use Psr\Log\LoggerInterface;
 
 class Cliente{
     private int $numVehiculosAlquilados = 0;
     private array $vehiculosAlquilados= [];
-    private Logger $log;
+    private LoggerInterface $log;
 
     public function __construct(
         private string $nombre,
@@ -20,8 +19,7 @@ class Cliente{
         private string $user = "",
         private string $password = ""
     ) {
-        $this->log = new Logger("MovilidadLogger");
-        $this->log->pushHandler(new StreamHandler(__DIR__ . "/../logs/movilidad.log", Level::Debug));
+        $this->log = LogFactory::getLogger();
     }
 
     public function getNumero(): int {
