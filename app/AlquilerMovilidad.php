@@ -7,21 +7,31 @@ use App\AlquilerMovilidad\Util\ClienteNoEncontradoException;
 use App\AlquilerMovilidad\Util\VehiculoNoEncontradoException;
 use App\AlquilerMovilidad\Util\VehiculoYaAlquiladoException;
 use App\AlquilerMovilidad\Util\CupoSuperadoException;
+use Monolog\Logger;
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
 
 class AlquilerMovilidad {
     private array $vehiculos = [];
     private array $clientes = [];
     private int $numVehiculosAlquilados = 0;
     private int $numTotalAlquileres = 0;
+    private Logger $log;
 
     public function __construct(
         private string $direccion
     ) {
-
+        $this->log = new Logger("MovilidadLogger");
+        $this->log->pushHandler(new StreamHandler(__DIR__ . "/../logs/movilidad.log", Level::Debug));
     }
 
     private function incluirVehiculo(Vehiculo $vehiculo): void {
         $this->vehiculos[] = $vehiculo;
+        $this->log->info("Vehículo incluido", [
+            "numero" => $vehiculo->getNumero(),
+            "titulo" => $vehiculo->getTitulo(),
+            "precio" => $vehiculo->getPrecio()
+        ]);
     }
 
     public function incluirPatinete(string $titulo, float $precio, int $autonomiaKm): void {
@@ -46,6 +56,11 @@ class AlquilerMovilidad {
         $numero = count($this->clientes) + 1;
         $nuevoCliente = new Cliente($nombre, $numero, $maxAlquilerConcurrente);
         $this->clientes[] = $nuevoCliente;
+        $this->log->info("Cliente incluido", [
+            "numero" => $numero,
+            "nombre" => $nombre,
+            "maxAlquilerConcurrente" => $maxAlquilerConcurrente
+        ]);
     }
 
     public function incluirSocio(string $nombre, int $maxAlquilerConcurrente = 3): void {
@@ -53,19 +68,22 @@ class AlquilerMovilidad {
     }
 
     public function listarVehiculos(): void {
-        echo "<h3>Catálogo de vehículos en: " . $this->direccion . "</h3>";
+        $this->log->info("Catálogo de vehículos", [
+            "direccion" => $this->direccion,
+            "totalVehiculos" => count($this->vehiculos)
+        ]);
         foreach ($this->vehiculos as $vehiculo) {
             $vehiculo->muestraResumen();
-            echo "<hr>";
         }
-        echo "<br>";
     }
 
     public function listarClientes(): void {
-        echo "<h3>Listado de clientes en: " . $this->direccion . "</h3>";
+        $this->log->info("Listado de clientes", [
+            "direccion" => $this->direccion,
+            "totalClientes" => count($this->clientes)
+        ]);
         foreach ($this->clientes as $cliente) {
             $cliente->muestraResumen();
-            echo "<hr>";
         }
     }
 
@@ -86,6 +104,7 @@ class AlquilerMovilidad {
             }
 
             if ($clienteSeleccionado === null) {
+                $this->log->warning("No se ha encontrado el cliente", ["numCliente" => $numCliente]);
                 throw new ClienteNoEncontradoException("No se ha encontrado el cliente con identificador: " . $numCliente);
             }
 
@@ -97,6 +116,7 @@ class AlquilerMovilidad {
             }
 
             if ($vehiculoSeleccionado === null) {
+                $this->log->warning("No se ha encontrado el vehículo", ["numVehiculo" => $numVehiculo]);
                 throw new VehiculoNoEncontradoException("No se ha encontrado el vehículo con identificador: " . $numVehiculo);
             }
 
@@ -104,8 +124,16 @@ class AlquilerMovilidad {
             $this->numVehiculosAlquilados++;
             $this->numTotalAlquileres++;
 
+            $this->log->info("Alquiler realizado", [
+                "numCliente" => $numCliente,
+                "numVehiculo" => $numVehiculo
+            ]);
+
         } catch (AlquilerMovilidadException $e) {
-            echo "<p>Error: " . $e->getMessage() . "</p>";
+            $this->log->warning($e->getMessage(), [
+                "numCliente" => $numCliente,
+                "numVehiculo" => $numVehiculo
+            ]);
         }
 
         return $this;
@@ -122,6 +150,7 @@ class AlquilerMovilidad {
             }
 
             if ($clienteSeleccionado === null) {
+                $this->log->warning("No se ha encontrado el cliente", ["numCliente" => $numCliente]);
                 throw new ClienteNoEncontradoException("No se ha encontrado el cliente con identificador: " . $numCliente);
             }
 
@@ -136,10 +165,19 @@ class AlquilerMovilidad {
                 }
 
                 if ($vehiculoEncontrado === null) {
+                    $this->log->warning("No se ha encontrado el vehículo", [
+                        "numCliente" => $numCliente,
+                        "numVehiculo" => $numVehiculo
+                    ]);
                     throw new VehiculoNoEncontradoException("No se ha encontrado el vehículo con identificador: " . $numVehiculo);
                 }
 
                 if ($vehiculoEncontrado->alquilado || $clienteSeleccionado->tieneAlquilado($vehiculoEncontrado)) {
+                    $this->log->warning("El vehículo ya está alquilado", [
+                        "numCliente" => $numCliente,
+                        "numVehiculo" => $numVehiculo,
+                        "titulo" => $vehiculoEncontrado->titulo
+                    ]);
                     throw new VehiculoYaAlquiladoException("El vehículo {$vehiculoEncontrado->titulo} ya está alquilado.");
                 }
 
@@ -152,8 +190,16 @@ class AlquilerMovilidad {
                 $this->numTotalAlquileres++;
             }
 
+            $this->log->info("Alquiler múltiple realizado", [
+                "numCliente" => $numCliente,
+                "vehiculos" => $numerosVehiculos
+            ]);
+
         } catch (AlquilerMovilidadException $e) {
-            echo "<p>Error: " . $e->getMessage() . "</p>";
+            $this->log->warning($e->getMessage(), [
+                "numCliente" => $numCliente,
+                "vehiculos" => $numerosVehiculos
+            ]);
         }
 
         return $this;
@@ -172,6 +218,7 @@ class AlquilerMovilidad {
             }
 
             if ($clienteSeleccionado === null) {
+                $this->log->warning("No se ha encontrado el cliente", ["numCliente" => $numCliente]);
                 throw new ClienteNoEncontradoException("No se ha encontrado el cliente con identificador: " . $numCliente);
             }
 
@@ -183,14 +230,23 @@ class AlquilerMovilidad {
             }
 
             if ($vehiculoSeleccionado === null) {
+                $this->log->warning("No se ha encontrado el vehículo", ["numVehiculo" => $numeroVehiculo]);
                 throw new VehiculoNoEncontradoException("No se ha encontrado el vehículo con identificador: " . $numeroVehiculo);
             }
 
             $clienteSeleccionado->devolver($numeroVehiculo);
             $this->numVehiculosAlquilados--;
 
+            $this->log->info("Devolución realizada", [
+                "numCliente" => $numCliente,
+                "numVehiculo" => $numeroVehiculo
+            ]);
+
         } catch (AlquilerMovilidadException $e) {
-            echo "<p>Error: " . $e->getMessage() . "</p>";
+            $this->log->warning($e->getMessage(), [
+                "numCliente" => $numCliente,
+                "numVehiculo" => $numeroVehiculo
+            ]);
         }
 
         return $this;

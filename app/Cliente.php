@@ -4,9 +4,14 @@ namespace App\AlquilerMovilidad;
 use App\AlquilerMovilidad\Util\VehiculoYaAlquiladoException;
 use App\AlquilerMovilidad\Util\CupoSuperadoException;
 use App\AlquilerMovilidad\Util\VehiculoNoEncontradoException;
+use Monolog\Logger;
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+
 class Cliente{
     private int $numVehiculosAlquilados = 0;
     private array $vehiculosAlquilados= [];
+    private Logger $log;
 
     public function __construct(
         private string $nombre,
@@ -15,7 +20,8 @@ class Cliente{
         private string $user = "",
         private string $password = ""
     ) {
-
+        $this->log = new Logger("MovilidadLogger");
+        $this->log->pushHandler(new StreamHandler(__DIR__ . "/../logs/movilidad.log", Level::Debug));
     }
 
     public function getNumero(): int {
@@ -77,14 +83,17 @@ class Cliente{
 
     public function alquilar(Vehiculo $vehiculo): self {
         if ($this->tieneAlquilado($vehiculo)) {
+            $this->log->warning("El cliente {$this->nombre} ya tiene alquilado este vehículo.");
             throw new VehiculoYaAlquiladoException("El cliente <strong>{$this->nombre}</strong> ya tiene alquilado este vehículo.");
         }
 
         if ($vehiculo->alquilado) {
+            $this->log->warning("El vehículo {$vehiculo->titulo} ya está alquilado.");
             throw new VehiculoYaAlquiladoException("El vehículo <strong>{$vehiculo->titulo}</strong> ya está alquilado.");
         }
 
         if (count($this->vehiculosAlquilados) >= $this->maxAlquilerConcurrente) {
+            $this->log->warning("El cliente {$this->nombre} ha alcanzado su límite de {$this->maxAlquilerConcurrente} alquileres simultáneos.");
             throw new CupoSuperadoException("El cliente <strong>{$this->nombre}</strong> ha alcanzado su límite de {$this->maxAlquilerConcurrente} alquileres simultáneos.");
         }
 
@@ -92,7 +101,7 @@ class Cliente{
         $this->numVehiculosAlquilados++;
         $vehiculo->alquilado = true;
 
-        echo "<p>Vehículo alquilado correctamente por <strong>{$this->nombre}</strong>.</p>";
+        $this->log->info("Vehículo alquilado correctamente por {$this->nombre}.");
         return $this;
     }
 
@@ -102,15 +111,16 @@ class Cliente{
                 $vehiculo->alquilado = false;
                 unset($this->vehiculosAlquilados[$indice]);
                 $this->numVehiculosAlquilados--;
-                echo "<p>El vehículo ha sido devuelto con éxito.</p>";
+                $this->log->info("El vehículo {$numVehiculo} ha sido devuelto con éxito.");
                 return $this;
             }
         }
+        $this->log->warning("El vehículo {$numVehiculo} no estaba alquilado.");
         throw new VehiculoNoEncontradoException("El vehículo {$numVehiculo} no estaba alquilado.");
     }
 
     public function listaAlquileres():void{
-        echo "<p>Alquileres del cliente: " . count($this->vehiculosAlquilados) . "</p>";
+        $this->log->info("Alquileres del cliente {$this->nombre}: " . count($this->vehiculosAlquilados));
 
         foreach ($this->vehiculosAlquilados as $vehiculo) {
             $vehiculo->muestraResumen();
