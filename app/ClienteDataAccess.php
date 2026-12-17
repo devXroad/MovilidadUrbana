@@ -115,6 +115,16 @@ class ClienteDataAccess {
         return $sentence->execute();
     }
 
+    // actualizar contador de vehículos alquilados
+    public function actualizarNumAlquilados(int $numero, int $cantidad): bool {
+        $sql = "UPDATE cliente SET num_vehiculos_alquilados = :cantidad WHERE numero = :numero";
+        $sentence = $this->db->getConnection()->prepare($sql);
+        $sentence->bindParam(":cantidad", $cantidad, PDO::PARAM_INT);
+        $sentence->bindParam(":numero", $numero, PDO::PARAM_INT);
+
+        return $sentence->execute();
+    }
+
     // eliminar cliente por su número
     public function delete(int $numero): bool {
         $sql = "DELETE FROM cliente WHERE numero = :numero";

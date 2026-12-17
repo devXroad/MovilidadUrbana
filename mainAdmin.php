@@ -2,16 +2,20 @@
 require_once "vendor/autoload.php";
 
 use App\AlquilerMovilidad\ClienteDataAccess;
+use App\AlquilerMovilidad\VehiculoDataAccess;
 
 session_start();
 
-if (!isset($_SESSION["usuario"])) {
+if (!isset($_SESSION["usuario"]) || $_SESSION["usuario"] != "admin") {
     header("Location: index.php");
     exit();
 }
 
 $clienteDA = new ClienteDataAccess();
 $clientes = $clienteDA->getAll();
+
+$vehiculoDA = new VehiculoDataAccess();
+$vehiculos = $vehiculoDA->getAll();
 ?>
 <!doctype html>
 <html lang="es">
@@ -40,10 +44,14 @@ $clientes = $clienteDA->getAll();
     </ul>
 
     <h2>Listado de vehículos</h2>
+    <p><a href="formCreateVehiculo.php">Nuevo vehículo</a></p>
     <ul>
         <?php
-        foreach ($_SESSION["vehiculos"] as $vehiculo) {
-            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€)</li>";
+        foreach ($vehiculos as $vehiculo) {
+            $estado = $vehiculo->alquilado ? "Alquilado" : "Disponible";
+            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€) - " . $estado . " ";
+            echo "<a href='removeVehiculo.php?numero=" . $vehiculo->getNumero() . "' onclick='return confirm(\"¿Seguro que quieres eliminar este vehículo?\")'>Eliminar</a>";
+            echo "</li>";
         }
         ?>
     </ul>

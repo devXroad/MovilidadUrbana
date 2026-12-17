@@ -2,6 +2,7 @@
 require_once "vendor/autoload.php";
 
 use App\AlquilerMovilidad\ClienteDataAccess;
+use App\AlquilerMovilidad\VehiculoDataAccess;
 
 session_start();
 
@@ -17,6 +18,16 @@ if ($cliente == null) {
     header("Location: index.php");
     exit();
 }
+
+$vehiculoDA = new VehiculoDataAccess();
+$alquileres = $vehiculoDA->getByCliente($cliente->getNumero());
+$disponibles = $vehiculoDA->getDisponibles();
+
+$error = $_SESSION["error"] ?? "";
+unset($_SESSION["error"]);
+
+$mensaje = $_SESSION["mensaje"] ?? "";
+unset($_SESSION["mensaje"]);
 ?>
 <!doctype html>
 <html lang="es">
@@ -32,11 +43,27 @@ if ($cliente == null) {
     <p><a href="logout.php">Cerrar sesión</a></p>
     <p><a href="formUpdateCliente.php">Editar mis datos</a></p>
 
-    <h2>Listado de alquileres</h2>
+    <p><?= $error ?></p>
+    <p><?= $mensaje ?></p>
+
+    <h2>Mis alquileres (<?= count($alquileres) ?> / <?= $cliente->getMaxAlquilerConcurrente() ?>)</h2>
     <ul>
         <?php
-        foreach ($cliente->getAlquileres() as $vehiculo) {
-            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€)</li>";
+        foreach ($alquileres as $vehiculo) {
+            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€) ";
+            echo "<a href='devolverVehiculo.php?numero=" . $vehiculo->getNumero() . "'>Devolver</a>";
+            echo "</li>";
+        }
+        ?>
+    </ul>
+
+    <h2>Vehículos disponibles</h2>
+    <ul>
+        <?php
+        foreach ($disponibles as $vehiculo) {
+            echo "<li>" . $vehiculo->getNumero() . " - " . $vehiculo->getTitulo() . " (" . $vehiculo->getPrecio() . "€) ";
+            echo "<a href='alquilarVehiculo.php?numero=" . $vehiculo->getNumero() . "'>Alquilar</a>";
+            echo "</li>";
         }
         ?>
     </ul>

@@ -185,6 +185,38 @@ class VehiculoDataAccess {
         return $sentence->execute();
     }
 
+    // buscar los vehículos disponibles
+    public function getDisponibles(): array {
+        $filas = $this->db->executeQuery("SELECT * FROM vehiculos WHERE alquilado = 0");
+
+        $vehiculos = [];
+        foreach ($filas as $fila) {
+            $vehiculos[] = $this->crearVehiculoDesdeFila($fila);
+        }
+
+        return $vehiculos;
+    }
+
+    // alquilar un vehículo a un cliente
+    public function alquilar(int $numeroVehiculo, int $clienteId): bool {
+        $sql = "UPDATE vehiculos SET alquilado = 1, cliente_id = :clienteId WHERE numero = :numero AND alquilado = 0";
+        $sentence = $this->db->getConnection()->prepare($sql);
+        $sentence->bindParam(":clienteId", $clienteId, PDO::PARAM_INT);
+        $sentence->bindParam(":numero", $numeroVehiculo, PDO::PARAM_INT);
+
+        return $sentence->execute() && $sentence->rowCount() > 0;
+    }
+
+    // devolver un vehículo alquilado por un cliente
+    public function devolver(int $numeroVehiculo, int $clienteId): bool {
+        $sql = "UPDATE vehiculos SET alquilado = 0, cliente_id = NULL WHERE numero = :numero AND cliente_id = :clienteId";
+        $sentence = $this->db->getConnection()->prepare($sql);
+        $sentence->bindParam(":numero", $numeroVehiculo, PDO::PARAM_INT);
+        $sentence->bindParam(":clienteId", $clienteId, PDO::PARAM_INT);
+
+        return $sentence->execute() && $sentence->rowCount() > 0;
+    }
+
     // eliminar vehículo por su número
     public function delete(int $numero): bool {
         $sql = "DELETE FROM vehiculos WHERE numero = :numero";
