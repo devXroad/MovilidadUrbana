@@ -1,14 +1,17 @@
 <?php
 require_once "vendor/autoload.php";
 
-// Recuperar la información de la sesión
+use App\AlquilerMovilidad\ClienteDataAccess;
+
 session_start();
 
-// comprobar que el usuario se haya identificado bien
 if (!isset($_SESSION["usuario"])) {
     header("Location: index.php");
     exit();
 }
+
+$clienteDA = new ClienteDataAccess();
+$clientes = $clienteDA->getAll();
 ?>
 <!doctype html>
 <html lang="es">
@@ -27,7 +30,7 @@ if (!isset($_SESSION["usuario"])) {
     <p><a href="formCreateCliente.php">Nuevo cliente</a></p>
     <ul>
         <?php
-        foreach ($_SESSION["clientes"] as $cliente) {
+        foreach ($clientes as $cliente) {
             echo "<li>" . $cliente->getNumero() . " - " . $cliente->getNombre() . " (Usuario: " . $cliente->getUser() . ") ";
             echo "<a href='formUpdateCliente.php?numero=" . $cliente->getNumero() . "'>Editar</a> ";
             echo "<a href='removeCliente.php?numero=" . $cliente->getNumero() . "' onclick='return confirm(\"¿Seguro que quieres eliminar este cliente?\")'>Eliminar</a>";

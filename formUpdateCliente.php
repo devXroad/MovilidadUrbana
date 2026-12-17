@@ -1,28 +1,25 @@
 <?php
 require_once "vendor/autoload.php";
 
-// Recuperar la información de la sesión
+use App\AlquilerMovilidad\ClienteDataAccess;
+
 session_start();
 
-// comprobar que el usuario se haya identificado bien
 if (!isset($_SESSION["usuario"])) {
     header("Location: index.php");
     exit();
 }
 
+$clienteDA = new ClienteDataAccess();
 $cliente = null;
 $volver = "mainCliente.php";
 
-// comprobar si es administrador o cliente para obtener los datos
 if ($_SESSION["usuario"] == "admin") {
     $volver = "mainAdmin.php";
     $numero = $_GET["numero"] ?? null;
 
-    foreach ($_SESSION["clientes"] as $c) {
-        if ($c->getNumero() == $numero) {
-            $cliente = $c;
-            break;
-        }
+    if ($numero != null) {
+        $cliente = $clienteDA->getByNumero((int)$numero);
     }
 
     if ($cliente == null) {
@@ -30,7 +27,12 @@ if ($_SESSION["usuario"] == "admin") {
         exit();
     }
 } else {
-    $cliente = $_SESSION["cliente"];
+    $cliente = $clienteDA->getByNumero($_SESSION["cliente_numero"]);
+
+    if ($cliente == null) {
+        header("Location: index.php");
+        exit();
+    }
 }
 
 $error = $_SESSION["error"] ?? "";

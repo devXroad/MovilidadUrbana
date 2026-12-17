@@ -1,16 +1,22 @@
 <?php
 require_once "vendor/autoload.php";
 
-// Recuperar la información de la sesión
+use App\AlquilerMovilidad\ClienteDataAccess;
+
 session_start();
 
-// comprobar que el usuario se haya identificado bien
-if (!isset($_SESSION["usuario"]) || !isset($_SESSION["cliente"])) {
+if (!isset($_SESSION["usuario"]) || !isset($_SESSION["cliente_numero"])) {
     header("Location: index.php");
     exit();
 }
 
-$cliente = $_SESSION["cliente"];
+$clienteDA = new ClienteDataAccess();
+$cliente = $clienteDA->getByNumero($_SESSION["cliente_numero"]);
+
+if ($cliente == null) {
+    header("Location: index.php");
+    exit();
+}
 ?>
 <!doctype html>
 <html lang="es">

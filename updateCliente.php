@@ -1,16 +1,15 @@
 <?php
 require_once "vendor/autoload.php";
 
-// Recuperar la información de la sesión
+use App\AlquilerMovilidad\ClienteDataAccess;
+
 session_start();
 
-// comprobar que el usuario se haya identificado bien
 if (!isset($_SESSION["usuario"])) {
     header("Location: index.php");
     exit();
 }
 
-// Comprobar si ya se ha enviado el formulario
 if (isset($_POST["enviar"])) {
     $numero = $_POST["numero"];
     $nombre = trim($_POST["nombre"]);
@@ -20,7 +19,6 @@ if (isset($_POST["enviar"])) {
 
     $urlError = ($_SESSION["usuario"] == "admin") ? "formUpdateCliente.php?numero=" . $numero : "formUpdateCliente.php";
 
-    // validar que recibimos todos los datos bien
     if (empty($nombre) || empty($user) || empty($password) || !is_numeric($maxAlquiler) || $maxAlquiler < 1) {
         $_SESSION["error"] = "Debes rellenar todos los campos correctamente";
         header("Location: " . $urlError);
@@ -33,38 +31,30 @@ if (isset($_POST["enviar"])) {
         exit();
     }
 
-    if ($_SESSION["usuario"] == "admin") {
-        // comprobar que el usuario no esté repetido en otro cliente
-        foreach ($_SESSION["clientes"] as $c) {
-            if ($c->getNumero() != $numero && $c->getUser() == $user) {
-                $_SESSION["error"] = "El usuario ya existe";
-                header("Location: " . $urlError);
-                exit();
-            }
-        }
+    $clienteDA = new ClienteDataAccess();
+    $idCliente = ($_SESSION["usuario"] == "admin") ? (int)$numero : (int)$_SESSION["cliente_numero"];
 
-        // buscar y actualizar el cliente en la sesión
-        foreach ($_SESSION["clientes"] as $c) {
-            if ($c->getNumero() == $numero) {
-                $c->setNombre($nombre);
-                $c->setUser($user);
-                $c->setPassword($password);
-                $c->setMaxAlquilerConcurrente((int)$maxAlquiler);
-                break;
-            }
-        }
-
-        header("Location: mainAdmin.php");
+    $existente = $clienteDA->getByUser($user);
+    if ($existente != null && $existente->getNumero() != $idCliente) {
+        $_SESSION["error"] = "El usuario ya existe";
+        header("Location: " . $urlError);
         exit();
-    } else {
-        // actualizar los datos del propio cliente en la sesión
-        $cliente = $_SESSION["cliente"];
+    }
+
+    $cliente = $clienteDA->getByNumero($idCliente);
+    if ($cliente != null) {
         $cliente->setNombre($nombre);
         $cliente->setUser($user);
         $cliente->setPassword($password);
         $cliente->setMaxAlquilerConcurrente((int)$maxAlquiler);
-        $_SESSION["usuario"] = $user;
+        $clienteDA->update($cliente);
+    }
 
+    if ($_SESSION["usuario"] == "admin") {
+        header("Location: mainAdmin.php");
+        exit();
+    } else {
+        $_SESSION["usuario"] = $user;
         header("Location: mainCliente.php");
         exit();
     }
