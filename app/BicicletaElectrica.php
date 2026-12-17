@@ -11,6 +11,14 @@ class BicicletaElectrica extends Vehiculo {
         parent::__construct($titulo, $numero, $precio);
     }
 
+    public function getMarchas(): int {
+        return $this->marchas;
+    }
+
+    public function getTipo(): string {
+        return $this->tipo;
+    }
+
     public function muestraResumen(): void {
         parent::muestraResumen();
 

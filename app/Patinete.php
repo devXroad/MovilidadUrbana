@@ -12,6 +12,14 @@ class Patinete extends Vehiculo {
         parent::__construct($titulo, $numero, $precio);
     }
 
+    public function getAutonomiaKm(): int {
+        return $this->autonomiaKm;
+    }
+
+    public function getVelocidadMaxKmH(): int {
+        return $this->velocidadMaxKmH;
+    }
+
     public function muestraResumen(): void {
         parent::muestraResumen();
 
